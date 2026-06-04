@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMMBoost Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<style>
+:root{--bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;--border:rgba(255,255,255,0.08);--accent:#7c3aed;--accent2:#06b6d4;--accent3:#10b981;--gold:#f59e0b;--wa:#25d366;--text:#f0f0f8;--muted:#8888aa;--radius:16px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+.orb1{width:500px;height:500px;background:rgba(124,58,237,0.12);top:-100px;right:-100px}
+.orb2{width:400px;height:400px;background:rgba(6,182,212,0.08);bottom:-50px;left:-100px}
+.container{max-width:900px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+.view{display:none;animation:fadeIn 0.3s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* AUTH GATE */
+.auth-gate{position:fixed;inset:0;background:var(--bg);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:36px 32px;max-width:400px;width:100%;text-align:center;box-shadow:0 0 80px rgba(124,58,237,0.15)}
+.auth-logo{font-size:48px;margin-bottom:12px}
+.auth-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:6px;background:linear-gradient(135deg,#fff 0%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.auth-sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+.auth-tabs{display:flex;gap:4px;margin-bottom:20px;background:var(--bg);border-radius:10px;padding:4px}
+.auth-tab{flex:1;padding:9px;border:none;border-radius:8px;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:all 0.2s}
+.auth-tab.active{background:var(--accent);color:#fff}
+.auth-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;margin-bottom:10px}
+.auth-input:focus{border-color:var(--accent)}
+.auth-btn{width:100%;padding:14px;background:var(--accent);border:none;border-radius:12px;color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;font-size:15px;cursor:pointer;transition:all 0.2s;margin-top:6px}
+.auth-btn:hover{background:#6d28d9;box-shadow:0 0 30px rgba(124,58,237,0.4)}
+.auth-err{color:#f87171;font-size:13px;margin-top:10px;min-height:18px}
+.auth-note{color:var(--muted);font-size:11px;margin-top:14px;line-height:1.6}
+
+/* HEADER */
+header{padding:36px 0 16px;text-align:center}
+.profile-pic{width:88px;height:88px;border-radius:50%;border:3px solid var(--accent);box-shadow:0 0 30px rgba(124,58,237,0.4);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden;margin:0 auto 14px}
+.profile-pic img{width:100%;height:100%;object-fit:cover;display:none}
+.site-name{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;background:linear-gradient(135deg,#fff 0%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.site-tagline{color:var(--muted);font-size:13px;margin-top:4px}
+.aff-banner{background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(6,182,212,0.1));border:1px solid rgba(124,58,237,0.3);border-radius:10px;padding:8px 16px;margin:12px auto;max-width:400px;font-size:12px;color:var(--accent2);display:none}
+
+/* CREDIT BALANCE BAR */
+.balance-bar{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto;flex-wrap:wrap}
+.credit-chip{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(245,158,11,0.05));border:1px solid rgba(245,158,11,0.35);border-radius:100px;padding:7px 16px;font-size:14px;font-weight:700;color:var(--gold)}
+.credit-chip .coin{font-size:16px}
+.user-chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:6px 14px;font-size:12px;color:var(--muted)}
+.user-chip strong{color:var(--text)}
+.logout-chip{padding:6px 12px;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;cursor:pointer;transition:all 0.2s}
+.logout-chip:hover{border-color:var(--accent);color:var(--text)}
+
+/* NAV */
+nav{display:flex;justify-content:center;gap:8px;margin:16px 0;flex-wrap:wrap}
+.nav-btn{padding:9px 18px;border-radius:100px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.nav-btn:hover,.nav-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 20px rgba(124,58,237,0.3)}
+
+/* PROMO */
+.promo-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);z-index:550;display:none;align-items:center;justify-content:center;padding:20px}
+.promo-overlay.open{display:flex}
+.promo-box{background:var(--surface);border:2px solid var(--accent);border-radius:24px;padding:36px 28px;max-width:400px;width:100%;text-align:center;position:relative;box-shadow:0 0 80px rgba(124,58,237,0.4);animation:promoIn 0.4s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes promoIn{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
+.promo-close{position:absolute;top:14px;right:16px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:16px;cursor:pointer;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.promo-badge{display:inline-block;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:10px;font-weight:800;padding:4px 14px;border-radius:100px;letter-spacing:3px;margin-bottom:14px;text-transform:uppercase}
+.promo-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:10px;line-height:1.2}
+.promo-desc{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:22px}
+.promo-cta{padding:13px 24px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:100px;color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;font-size:14px;cursor:pointer;width:100%}
+
+/* STORE */
+.section-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:18px;text-align:center}
+.platforms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:28px}
+.platform-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 14px;text-align:center;cursor:pointer;transition:all 0.25s}
+.platform-card:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,0.3);border-color:rgba(124,58,237,0.4)}
+.platform-icon{margin-bottom:8px;display:flex;justify-content:center;align-items:center;height:46px}
+.platform-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.breadcrumb span{cursor:pointer;transition:color 0.2s}
+.breadcrumb span:hover{color:var(--text)}
+.breadcrumb .sep{opacity:0.4}
+.breadcrumb .current{color:var(--text);font-weight:600}
+.categories-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+.cat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;cursor:pointer;transition:all 0.25s}
+.cat-card:hover{border-color:var(--accent2);background:rgba(6,182,212,0.05);transform:translateY(-2px)}
+.cat-icon{font-size:26px;margin-bottom:6px}
+.cat-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:700}
+.products-list{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.product-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;transition:all 0.2s;position:relative}
+.product-card:hover{background:var(--surface2)}
+.product-info{flex:1;min-width:0}
+.product-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.product-desc{font-size:11px;color:var(--muted)}
+.product-qty{font-size:11px;color:var(--accent2);margin-top:3px}
+.product-right{text-align:right;flex-shrink:0}
+.credit-price{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--gold)}
+.credit-price small{font-size:11px;color:var(--muted);font-weight:400;font-family:'DM Sans',sans-serif}
+.buy-btn{margin-top:7px;padding:8px 14px;background:var(--accent);border:none;border-radius:100px;color:#fff;font-family:'DM Sans',sans-serif;font-weight:600;font-size:12px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.buy-btn:hover{background:#6d28d9;box-shadow:0 4px 16px rgba(124,58,237,0.35)}
+.buy-btn.insufficient{background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);cursor:not-allowed}
+.buy-btn.insufficient:hover{box-shadow:none;background:rgba(239,68,68,0.15)}
+
+/* TAGS */
+.tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:9px;font-weight:700;letter-spacing:0.5px}
+.tag-promo{background:rgba(239,68,68,0.2);color:#f87171;border:1px solid rgba(239,68,68,0.3)}
+.tag-hot{background:rgba(251,146,60,0.2);color:#fb923c;border:1px solid rgba(251,146,60,0.3)}
+.tag-rec{background:rgba(16,185,129,0.2);color:#34d399;border:1px solid rgba(16,185,129,0.3)}
+.tag-new{background:rgba(6,182,212,0.2);color:#22d3ee;border:1px solid rgba(6,182,212,0.3)}
+.tag-custom{background:rgba(124,58,237,0.2);color:#a78bfa;border:1px solid rgba(124,58,237,0.3)}
+
+/* INSUFFICIENT ALERT */
+.insuf-alert{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:12px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.insuf-alert p{font-size:13px;color:var(--muted);flex:1}
+.wa-mini-btn{padding:8px 14px;background:var(--wa);border:none;border-radius:100px;color:#fff;font-family:'DM Sans',sans-serif;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+
+/* PANELS */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:26px;margin-bottom:18px}
+.panel h3{font-size:17px;margin-bottom:18px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:20px}
+.stat-card{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.stat-value{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--accent2)}
+.stat-value.gold{color:var(--gold)}
+.stat-label{font-size:10px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:1px}
+.ref-link-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.ref-link-box input{flex:1;background:none;border:none;color:var(--accent2);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;min-width:0}
+.copy-btn{padding:7px 12px;background:var(--accent);border:none;border-radius:7px;color:#fff;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.input-field{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;margin-bottom:12px}
+.input-field:focus{border-color:var(--accent)}
+select.input-field{appearance:none}
+.btn{padding:11px 18px;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:all 0.2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#6d28d9}
+.btn-gold{background:rgba(245,158,11,0.15);color:var(--gold);border:1px solid rgba(245,158,11,0.3)}
+.btn-gold:hover{background:rgba(245,158,11,0.25)}
+.btn-success{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3)}
+.btn-success:hover{background:rgba(16,185,129,0.25)}
+.btn-danger{background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3)}
+.btn-danger:hover{background:rgba(239,68,68,0.25)}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:8px}
+.badge{display:inline-block;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:600}
+.badge-green{background:rgba(16,185,129,0.15);color:var(--accent3)}
+.badge-gold{background:rgba(245,158,11,0.15);color:var(--gold)}
+.badge-yellow{background:rgba(234,179,8,0.15);color:#facc15}
+.badge-red{background:rgba(239,68,68,0.15);color:#f87171}
+.lbl{font-size:11px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:1px;display:block}
+.divider{height:1px;background:var(--border);margin:18px 0}
+.alert-info{background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.2);color:var(--accent2);padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:12px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ADMIN */
+.admin-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:20px}
+.admin-tab{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-size:12px;cursor:pointer;transition:all 0.2s}
+.admin-tab.active,.admin-tab:hover{background:var(--surface2);border-color:var(--accent);color:var(--text)}
+.admin-section{display:none}
+.admin-section.active{display:block}
+.prow{display:flex;align-items:flex-start;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px}
+.prow-info{flex:1;font-size:13px;min-width:0}
+.prow-price{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--gold);white-space:nowrap}
+.order-card{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:9px}
+.order-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.order-id{font-size:11px;color:var(--muted)}
+.order-body{font-size:12px;line-height:1.7;color:var(--muted)}
+.order-body strong{color:var(--text)}
+.order-actions{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.color-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+
+/* CREDIT RECHARGE PANEL */
+.recharge-box{background:linear-gradient(135deg,rgba(245,158,11,0.08),rgba(245,158,11,0.03));border:1px solid rgba(245,158,11,0.25);border-radius:16px;padding:20px;margin-bottom:20px}
+.recharge-box h4{font-family:'Syne',sans-serif;font-size:15px;color:var(--gold);margin-bottom:14px}
+.verify-result{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;font-size:13px;display:none}
+.verify-result.found{border-color:rgba(16,185,129,0.4);background:rgba(16,185,129,0.05)}
+.verify-result.notfound{border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.05)}
+
+/* WA FLOAT */
+.wa-float{position:fixed;bottom:24px;right:24px;width:54px;height:54px;background:var(--wa);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,0.4);z-index:100;transition:all 0.2s;text-decoration:none}
+.wa-float:hover{transform:scale(1.1)}
+
+/* ORDER MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:26px;max-width:400px;width:100%;position:relative;max-height:90vh;overflow-y:auto}
+.modal h3{margin-bottom:14px;font-size:17px}
+.modal-close{position:absolute;top:14px;right:14px;background:none;border:none;color:var(--muted);font-size:19px;cursor:pointer}
+
+/* TOAST */
+.toast{position:fixed;bottom:88px;right:22px;background:var(--accent3);color:#fff;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;z-index:700;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:270px}
+.toast.show{opacity:1}
+
+/* ABOUT */
+.about-section{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;margin:36px 0 28px;text-align:center}
+.about-section h2{font-size:20px;margin-bottom:8px}
+.about-section p{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:18px}
+.about-contacts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.about-link{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:100px;font-size:13px;font-weight:600;text-decoration:none;transition:all 0.2s}
+.about-wa{background:rgba(37,211,102,0.12);color:var(--wa);border:1px solid rgba(37,211,102,0.25)}
+.about-wa:hover{background:rgba(37,211,102,0.22)}
+.about-em{background:rgba(6,182,212,0.1);color:var(--accent2);border:1px solid rgba(6,182,212,0.2)}
+.about-em:hover{background:rgba(6,182,212,0.18)}
+.login-wrap{max-width:360px;margin:50px auto}
+.tx-item{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 13px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.tx-item .tx-left{color:var(--muted)}.tx-item .tx-right{font-weight:700;color:var(--accent3)}
+
+
+
+
+/* MAINTENANCE MODE */
+.maint-pulse{animation:maintPulse 2s infinite}
+@keyframes maintPulse{0%,100%{opacity:1}50%{opacity:0.6}}
+.maint-locked{pointer-events:none;opacity:0.4;filter:grayscale(0.5);cursor:not-allowed!important}
+.maint-banner{background:linear-gradient(135deg,rgba(239,68,68,0.15),rgba(245,158,11,0.1));border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:10px 16px;margin-bottom:14px;display:none;align-items:center;gap:10px;flex-wrap:wrap}
+.maint-banner p{font-size:12px;color:#f87171;flex:1}
+
+/* AI EDITOR */
+.ai-editor-wrap{display:flex;flex-direction:column;gap:16px}
+.ai-chat{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:0;overflow:hidden;min-height:360px;max-height:520px;display:flex;flex-direction:column}
+.ai-chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ai-msg{max-width:88%;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;animation:fadeIn 0.2s ease}
+.ai-msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.ai-msg.assistant{align-self:flex-start;background:var(--surface2);color:var(--text);border-bottom-left-radius:4px;border:1px solid var(--border)}
+.ai-msg.assistant code{background:rgba(0,0,0,0.3);padding:2px 5px;border-radius:4px;font-size:12px;font-family:monospace}
+.ai-msg.assistant pre{background:rgba(0,0,0,0.4);padding:10px;border-radius:8px;overflow-x:auto;margin:8px 0;font-size:11px;line-height:1.5}
+.ai-msg.system{align-self:center;background:rgba(245,158,11,0.1);color:var(--gold);border:1px solid rgba(245,158,11,0.2);font-size:11px;padding:6px 12px;border-radius:100px;max-width:95%}
+.ai-msg.error{align-self:flex-start;background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.2)}
+.ai-msg.thinking{align-self:flex-start;background:var(--surface2);color:var(--muted);font-style:italic;border:1px dashed var(--border)}
+.ai-chat-input{border-top:1px solid var(--border);padding:12px;display:flex;gap:8px;background:var(--surface)}
+.ai-chat-input textarea{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:inherit;font-size:13px;outline:none;resize:none;min-height:44px;max-height:120px;transition:border-color 0.2s}
+.ai-chat-input textarea:focus{border-color:var(--accent)}
+.ai-send-btn{padding:10px 18px;background:var(--accent);border:none;border-radius:10px;color:#fff;font-weight:700;font-size:13px;cursor:pointer;transition:all 0.2s;flex-shrink:0;align-self:flex-end}
+.ai-send-btn:hover{background:#6d28d9}
+.ai-send-btn:disabled{background:var(--surface2);color:var(--muted);cursor:not-allowed}
+.ai-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ai-key-box{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 12px;flex:1;min-width:200px}
+.ai-key-box input{flex:1;background:none;border:none;color:var(--accent2);font-family:monospace;font-size:12px;outline:none}
+.rollback-list{max-height:200px;overflow-y:auto}
+.rollback-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:6px;flex-wrap:wrap}
+.rollback-item .ri-info{flex:1;font-size:12px}
+.rollback-item .ri-desc{color:var(--text);font-weight:600;margin-bottom:2px}
+.rollback-item .ri-date{color:var(--muted);font-size:11px}
+.pending-changes-bar{background:linear-gradient(135deg,rgba(124,58,237,0.12),rgba(6,182,212,0.08));border:1px solid rgba(124,58,237,0.3);border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;display:none}
+.pending-changes-bar p{font-size:13px;color:var(--text);flex:1}
+.ai-diff-preview{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:8px;font-size:11px;font-family:monospace;max-height:180px;overflow-y:auto;line-height:1.6;display:none}
+
+/* IMAGE UPLOAD */
+.img-upload-wrap{position:relative;margin-bottom:14px}
+.img-upload-box{display:flex;align-items:center;gap:12px;background:var(--bg);border:2px dashed var(--border);border-radius:12px;padding:14px;cursor:pointer;transition:all 0.2s}
+.img-upload-box:hover{border-color:var(--accent)}
+.img-preview{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--surface2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
+.img-preview img{width:100%;height:100%;object-fit:cover}
+.img-upload-info{flex:1}
+.img-upload-info strong{font-size:13px;display:block;margin-bottom:3px}
+.img-upload-info span{font-size:11px;color:var(--muted)}
+.img-upload-input{display:none}
+.img-remove-btn{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#f87171;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.platform-card-img{width:44px;height:44px;border-radius:8px;object-fit:cover}
+.promo-img{width:100%;border-radius:12px;object-fit:cover;margin-bottom:14px;max-height:180px}
+
+@media(max-width:600px){
+  .categories-grid{grid-template-columns:repeat(3,1fr)}
+  .form-row{grid-template-columns:1fr}
+  .platforms-grid{grid-template-columns:repeat(2,1fr)}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .product-card{flex-direction:column;align-items:flex-start}
+  .product-right{width:100%;display:flex;justify-content:space-between;align-items:center}
+  .auth-box{padding:26px 18px}
+}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="toast" id="toast"></div>
+
+<!-- AUTH GATE -->
+<div class="auth-gate" id="authGate">
+  <div class="auth-box">
+    <div class="auth-logo">&#x1F680;</div>
+    <div class="auth-title" id="authSiteName">SMMBoost Pro</div>
+    <div class="auth-sub">Crea tu cuenta gratis para acceder</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabReg" onclick="switchAuthTab('reg')">Registrarse</button>
+      <button class="auth-tab" id="tabLog" onclick="switchAuthTab('log')">Iniciar sesion</button>
+    </div>
+    <div id="authRegForm">
+      <input class="auth-input" id="regName" type="text" placeholder="Tu nombre completo">
+      <input class="auth-input" id="regEmail" type="email" placeholder="Correo electronico">
+      <input class="auth-input" id="regPass" type="password" placeholder="Contrasena (minimo 6 caracteres)">
+      <input class="auth-input" id="regPass2" type="password" placeholder="Repetir contrasena">
+      <button class="auth-btn" onclick="doRegister()">Crear cuenta</button>
+    </div>
+    <div id="authLogForm" style="display:none">
+      <input class="auth-input" id="logEmail" type="email" placeholder="Correo electronico">
+      <input class="auth-input" id="logPass" type="password" placeholder="Contrasena" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="auth-btn" onclick="doLogin()">Entrar</button>
+    </div>
+    <div class="auth-err" id="authErr"></div>
+    <div class="auth-note">Tus datos son privados y estan protegidos. Solo tu puedes acceder a tu cuenta.</div>
+  </div>
+</div>
+
+<!-- MAINTENANCE MODE OVERLAY -->
+<style>
+/* ===== MAINTENANCE WALL ===== */
+#maintenanceOverlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  width:100vw;
+  height:100vh;
+  z-index:99999;
+  pointer-events:all;
+  background:linear-gradient(160deg,#030308 0%,#08081c 50%,#030308 100%);
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  text-align:center;
+  overflow:hidden;
+}
+#maintenanceOverlay.visible{
+  display:flex !important;
+  pointer-events:all !important;
+}
+/* Extra safety: block ALL clicks when maintenance is active */
+body.maint-active > *:not(#maintenanceOverlay){
+  pointer-events:none !important;
+  user-select:none !important;
+}
+
+/* Animated orbs */
+.mw-orb{
+  position:absolute;border-radius:50%;
+  filter:blur(100px);pointer-events:none;
+}
+.mw-orb-1{
+  width:600px;height:600px;
+  background:rgba(124,58,237,0.22);
+  top:-200px;right:-200px;
+  animation:mwOrb1 10s ease-in-out infinite;
+}
+.mw-orb-2{
+  width:500px;height:500px;
+  background:rgba(6,182,212,0.13);
+  bottom:-150px;left:-150px;
+  animation:mwOrb2 13s ease-in-out infinite;
+}
+.mw-orb-3{
+  width:350px;height:350px;
+  background:rgba(16,185,129,0.08);
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  animation:mwOrb3 8s ease-in-out infinite;
+}
+@keyframes mwOrb1{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,-30px)}}
+@keyframes mwOrb2{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,40px)}}
+@keyframes mwOrb3{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.2)}}
+
+/* Card */
+#mwCard{
+  position:relative;
+  z-index:2;
+  max-width:480px;
+  width:100%;
+  background:rgba(10,10,20,0.92);
+  border:1px solid rgba(124,58,237,0.45);
+  border-radius:28px;
+  padding:44px 32px 50px;
+  backdrop-filter:blur(28px);
+  animation:mwCardIn 0.8s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  box-shadow:0 0 80px rgba(124,58,237,0.25), 0 0 160px rgba(124,58,237,0.08);
+}
+@keyframes mwCardIn{
+  from{opacity:0;transform:scale(0.85) translateY(20px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+
+/* Photo avatar */
+#mwAvatarWrap{
+  width:100px;height:100px;
+  border-radius:50%;
+  border:3px solid rgba(124,58,237,0.6);
+  margin:0 auto 20px;
+  overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(124,58,237,0.1);
+  animation:mwFloat 3.5s ease-in-out infinite;
+  box-shadow:0 0 30px rgba(124,58,237,0.3);
+}
+@keyframes mwFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes mwShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#mwAvatarImg{width:100%;height:100%;object-fit:cover;display:none}
+#mwAvatarIcon{font-size:44px;line-height:1}
+
+/* Status badge */
+#mwBadge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:linear-gradient(135deg,rgba(239,68,68,0.2),rgba(245,158,11,0.1));
+  border:1px solid rgba(239,68,68,0.4);
+  border-radius:100px;
+  padding:6px 18px;
+  margin-bottom:20px;
+  font-size:10px;font-weight:800;letter-spacing:3px;
+  text-transform:uppercase;color:#fca5a5;
+}
+#mwBadge .mw-dot{
+  width:8px;height:8px;border-radius:50%;background:#f87171;
+  animation:mwDotPulse 1.2s ease-in-out infinite;
+}
+@keyframes mwDotPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:0.6}}
+
+/* Texts */
+#mwTitle{
+  font-family:'Syne',sans-serif;
+  font-size:28px;font-weight:800;
+  margin-bottom:12px;line-height:1.2;
+  background:linear-gradient(135deg,#ffffff 0%,#c4b5fd 40%,#67e8f9 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+#mwMessage{
+  color:#9090bb;font-size:14px;line-height:1.8;margin-bottom:12px;
+}
+#mwSubMessage{
+  color:#6060aa;font-size:12px;line-height:1.6;margin-bottom:24px;
+  display:none;
+}
+
+/* Progress bar */
+#mwProgressWrap{
+  background:rgba(255,255,255,0.06);
+  border-radius:100px;height:3px;
+  margin-bottom:22px;overflow:hidden;
+}
+#mwProgressBar{
+  height:100%;border-radius:100px;
+  background:linear-gradient(90deg,#7c3aed,#06b6d4,#7c3aed);
+  background-size:200% 100%;
+  animation:mwProgress 2.5s linear infinite;
+}
+@keyframes mwProgress{0%{background-position:100% 0}100%{background-position:-100% 0}}
+
+/* Dots */
+#mwDots{display:flex;justify-content:center;gap:8px}
+.mw-loader-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:rgba(255,255,255,0.15);
+}
+.mw-loader-dot:nth-child(1){animation:mwLD 1.4s ease-in-out 0s infinite}
+.mw-loader-dot:nth-child(2){animation:mwLD 1.4s ease-in-out 0.2s infinite}
+.mw-loader-dot:nth-child(3){animation:mwLD 1.4s ease-in-out 0.4s infinite}
+@keyframes mwLD{0%,100%{background:rgba(255,255,255,0.15);transform:scale(1)}50%{background:#06b6d4;transform:scale(1.4)}}
+
+/* Staff access button - barely visible */
+#mwStaffBtn{
+  position:absolute;
+  bottom:14px;right:18px;
+  background:none;border:none;
+  color:rgba(80,80,120,0.3);
+  font-size:10px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  transition:all 0.4s;
+  padding:4px 8px;border-radius:6px;
+  letter-spacing:0.5px;
+  user-select:none;
+}
+#mwStaffBtn:hover{
+  color:rgba(124,58,237,0.7);
+  background:rgba(124,58,237,0.08);
+}
+
+@media(max-width:480px){
+  #mwCard{padding:32px 20px 46px;border-radius:22px}
+  #mwTitle{font-size:22px}
+  #mwMessage{font-size:13px}
+  #mwAvatarWrap{width:80px;height:80px}
+  #mwAvatarIcon{font-size:36px}
+}
+</style>
+
+<div id="maintenanceOverlay">
+  <div class="mw-orb mw-orb-1"></div>
+  <div class="mw-orb mw-orb-2"></div>
+  <div class="mw-orb mw-orb-3"></div>
+  <div id="mwCard">
+    <div id="mwAvatarWrap">
+      <img id="mwAvatarImg" src="" alt="">
+      <span id="mwAvatarIcon">&#x1F6E0;&#xFE0F;</span>
+    </div>
+    <div id="mwBadge"><span class="mw-dot"></span>EN MANTENIMIENTO</div>
+    <div id="mwTitle">Sitio en mantenimiento</div>
+    <p id="mwMessage">Estamos mejorando nuestra plataforma. Volvemos pronto.</p>
+    <p id="mwSubMessage"></p>
+    <div id="mwProgressWrap"><div id="mwProgressBar"></div></div>
+    <div id="mwDots">
+      <div class="mw-loader-dot"></div>
+      <div class="mw-loader-dot"></div>
+      <div class="mw-loader-dot"></div>
+    </div>
+    <button id="mwStaffBtn" onclick="mwToggleAdminForm()">Acceso Staff</button>
+
+    <!-- INLINE ADMIN LOGIN FORM (hidden by default) -->
+    <div id="mwAdminForm" style="display:none;margin-top:20px;border-top:1px solid rgba(124,58,237,0.3);padding-top:20px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px">Acceso Administrador</div>
+      <input id="mwAdminUser" type="text" placeholder="Usuario" autocomplete="username"
+        style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(124,58,237,0.4);border-radius:10px;padding:11px 14px;color:var(--text);font-family:DM Sans,sans-serif;font-size:14px;outline:none;margin-bottom:10px;box-sizing:border-box">
+      <div style="position:relative;margin-bottom:14px">
+        <input id="mwAdminPass" type="password" placeholder="Contrasena" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter')mwDoAdminLogin()"
+          style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(124,58,237,0.4);border-radius:10px;padding:11px 44px 11px 14px;color:var(--text);font-family:DM Sans,sans-serif;font-size:14px;outline:none;box-sizing:border-box">
+        <button onclick="mwTogglePass()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:rgba(136,136,170,0.6);cursor:pointer;font-size:16px;padding:4px">&#x1F441;</button>
+      </div>
+      <div id="mwAdminErr" style="color:#f87171;font-size:12px;margin-bottom:10px;min-height:16px"></div>
+      <button onclick="mwDoAdminLogin()"
+        style="width:100%;padding:13px;background:linear-gradient(135deg,#7c3aed,#06b6d4);border:none;border-radius:12px;color:#fff;font-family:DM Sans,sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all 0.2s">
+        &#x1F510; Entrar como Admin
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- WA FLOAT -->
+<a class="wa-float" id="waFloat" href="#" target="_blank">
+  <svg viewBox="0 0 24 24" width="28" height="28" fill="white"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4zm4.7 10.9c-.2.6-1.2 1.1-1.6 1.2-.4 0-.8.1-2.4-.5-2-1-3.3-3-3.4-3.2-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.6-.3h.5c.1 0 .3 0 .5.4l.6 1.6c.1.2.1.4 0 .5l-.3.5-.3.3c.1.2.6.9 1.2 1.5.7.7 1.4 1 1.6 1.1l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.4s-.1.8-.3 1z"/></svg>
+</a>
+
+<!-- PROMO POPUP -->
+<div class="promo-overlay" id="promoOverlay">
+  <div class="promo-box">
+    <button class="promo-close" onclick="closePromo()">&#x2715;</button>
+    <div class="promo-badge" id="promoLabel">PROMOCION</div>
+    <img id="promoPopupImg" src="" alt="" style="display:none;width:100%;border-radius:12px;object-fit:cover;max-height:180px;margin-bottom:14px">
+    <div class="promo-title" id="promoTitle"></div>
+    <div class="promo-desc" id="promoDesc"></div>
+    <button class="promo-cta" onclick="goToPromoOffers()">&#x1F525; Ver oferta especial</button>
+  </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    <h3>Confirmar pedido</h3>
+    <div id="orderModalContent"></div>
+    <div id="orderInstructions" style="display:none;margin-bottom:14px"></div>
+    <div id="marcaRevisionAlert" style="display:none;background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.35);border-radius:12px;padding:14px;margin-bottom:14px">
+      <div style="font-family:Syne,sans-serif;font-weight:700;font-size:13px;color:#facc15;margin-bottom:8px">&#x26A0;&#xFE0F; OBLIGATORIO: Desactiva "Marca por Revision" antes de continuar</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Si no desactivas esta opcion, el servicio no se realizara correctamente y <strong style="color:#f87171">no se reembolsara tu credito</strong>.</p>
+      <div style="font-size:12px;color:var(--muted);line-height:1.9">
+        <div style="display:grid;grid-template-columns:20px 1fr;gap:4px 8px;align-items:start">
+          <span style="color:#facc15;font-weight:700">1.</span><span>Abre Instagram y entra a tu perfil.</span>
+          <span style="color:#facc15;font-weight:700">2.</span><span>Ve a <strong style="color:var(--text)">"Seguir e Invitar a Amigos"</strong>.</span>
+          <span style="color:#facc15;font-weight:700">3.</span><span>Busca la opcion <strong style="color:var(--text)">"Marca por Revision"</strong>.</span>
+          <span style="color:#facc15;font-weight:700">4.</span><span>Desactivala completamente.</span>
+          <span style="color:#facc15;font-weight:700">5.</span><span>Vuelve aqui y procede con la compra.</span>
+        </div>
+      </div>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:8px">
+        <input type="checkbox" id="marcaCheck" onchange="updateOrderCheck()" style="width:16px;height:16px;cursor:pointer">
+        <label for="marcaCheck" style="font-size:12px;color:var(--text);cursor:pointer">Confirmo que ya desactive "Marca por Revision"</label>
+      </div>
+    </div>
+    <label class="lbl" id="orderUserLabel">Enlace de tu perfil</label>
+    <input class="input-field" id="orderUser" placeholder="https://www.instagram.com/tuusuario">
+    <label class="lbl">Cantidad</label>
+    <select class="input-field" id="orderQty"></select>
+    <div id="creditCheck" style="margin-top:8px;font-size:13px"></div>
+    <button class="btn btn-primary" id="confirmOrderBtn" style="width:100%;margin-top:14px" onclick="sendOrder()">&#x2705; Confirmar pedido</button>
+  </div>
+</div>
+
+<!-- SUCCESS NOTIFICATION MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal" style="text-align:center;padding:32px 24px">
+    <div style="font-size:52px;margin-bottom:14px">&#x1F389;</div>
+    <h3 style="margin-bottom:10px;font-size:20px">&#x2705; Pedido realizado con exito</h3>
+    <p style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:18px" id="successMsg">Tu pedido ha sido registrado correctamente. Revisa tu perfil en los proximos minutos para confirmar la entrega.</p>
+    <div style="background:var(--bg);border-radius:10px;padding:12px;margin-bottom:18px;font-size:12px;color:var(--muted);line-height:1.8" id="successDetail"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="closeSuccess()">Entendido</button>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- STORE VIEW -->
+<div class="view active" id="view-store">
+  <header>
+    <div class="profile-pic"><img id="headerImg" src="" alt=""><span id="headerEmoji"></span></div>
+    <div class="site-name" id="headerName">SMMBoost Pro</div>
+    <div class="site-tagline" id="headerTagline">Servicios SMM al mejor precio</div>
+    <div class="aff-banner" id="affBanner">Estas navegando con enlace de afiliado</div>
+    <div class="maint-banner" id="storeMaintBanner" style="margin:10px auto;max-width:420px">
+      <span style="font-size:16px">&#x1F6A7;</span>
+      <p><strong>Modo mantenimiento activo</strong> &mdash; Las compras estan deshabilitadas temporalmente.</p>
+    </div>
+  </header>
+  <div class="balance-bar" id="balanceBar" style="display:none" onclick="showView('my-account')" title="Ver mi cuenta y creditos" style="cursor:pointer">
+    <div class="credit-chip"><span class="coin">&#x1FA99;</span><span id="balanceDisplay">0</span> Creditos</div>
+    <div class="user-chip">Hola, <strong id="userBarName"></strong></div>
+    <button class="logout-chip" onclick="logoutUser()">Salir</button>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="showView('store')">&#x1F3EA; Catalogo</button>
+    <button class="nav-btn" onclick="showView('my-account')">&#x1F4B3; Mi Cuenta</button>
+    <button class="nav-btn" onclick="showView('affiliate')">&#x1F91D; Afiliados</button>
+    <button class="nav-btn" onclick="showView('admin-login')">&#x1F510; Admin</button>
+  </nav>
+  <div id="storeContent"></div>
+  <div class="about-section">
+    <h2>&#x1F4AC; Sobre Nosotros</h2>
+    <p>Somos tu aliado para crecer en redes sociales. Servicios SMM de alta calidad. Contactanos para recargar creditos o cualquier consulta.</p>
+    <div style="margin-bottom:16px">
+      <button onclick="shareWebsite()" style="background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:100px;color:#fff;padding:11px 24px;font-family:DM Sans,sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Compartir esta web
+      </button>
+    </div>
+    <div class="about-contacts">
+      <a class="about-link about-wa" id="aboutWA" href="#" target="_blank">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4zm4.7 10.9c-.2.6-1.2 1.1-1.6 1.2-.4 0-.8.1-2.4-.5-2-1-3.3-3-3.4-3.2-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.6-.3h.5c.1 0 .3 0 .5.4l.6 1.6c.1.2.1.4 0 .5l-.3.5-.3.3c.1.2.6.9 1.2 1.5.7.7 1.4 1 1.6 1.1l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.4s-.1.8-.3 1z"/></svg>
+        <span id="aboutWAtext">WhatsApp</span>
+      </a>
+      <a class="about-link about-em" id="aboutEM" href="#">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span id="aboutEMtext">Email</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- MY ACCOUNT VIEW -->
+<div class="view" id="view-my-account">
+  <header><div class="site-name">Mi Cuenta</div><div class="site-tagline">Saldo, historial y configuracion</div></header>
+  <nav>
+    <button class="nav-btn" onclick="showView('store')">&#x1F3EA; Catalogo</button>
+    <button class="nav-btn active" onclick="showView('my-account')">&#x1F4B3; Mi Cuenta</button>
+    <button class="nav-btn" onclick="showView('affiliate')">&#x1F91D; Afiliados</button>
+    <button class="nav-btn" onclick="showView('admin-login')">&#x1F510; Admin</button>
+  </nav>
+  <div class="panel">
+    <h3>&#x1FA99; Mi Saldo de Creditos</h3>
+    <!-- Big credit display -->
+    <div style="background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(245,158,11,0.05));border:2px solid rgba(245,158,11,0.35);border-radius:16px;padding:20px;text-align:center;margin-bottom:16px">
+      <div style="font-size:11px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:4px">Mi Saldo Actual</div>
+      <div style="font-family:Syne,sans-serif;font-size:48px;font-weight:800;color:var(--gold);line-height:1" id="myBalance">0</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Creditos disponibles</div>
+      <a class="wa-mini-btn" id="insufWABtn" href="#" target="_blank" style="display:inline-flex;justify-content:center;padding:10px 22px;border-radius:100px;font-size:13px;font-weight:700;text-decoration:none;background:var(--wa);color:#fff;gap:6px">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="white"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4zm4.7 10.9c-.2.6-1.2 1.1-1.6 1.2-.4 0-.8.1-2.4-.5-2-1-3.3-3-3.4-3.2-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.6-.3h.5c.1 0 .3 0 .5.4l.6 1.6c.1.2.1.4 0 .5l-.3.5-.3.3c.1.2.6.9 1.2 1.5.7.7 1.4 1 1.6 1.1l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.4s-.1.8-.3 1z"/></svg>
+        Solicitar recarga de creditos
+      </a>
+    </div>
+    <div id="insufAlertAccount" style="display:none;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:#f87171">
+      &#x26A0;&#xFE0F; Saldo en cero. Solicita una recarga para seguir comprando.
+    </div>
+    <div class="stat-grid" style="margin-bottom:0">
+      <div class="stat-card"><div class="stat-value" id="myOrdersCount">0</div><div class="stat-label">Pedidos realizados</div></div>
+      <div class="stat-card"><div class="stat-value" id="myTotalSpent">0</div><div class="stat-label">Creditos gastados</div></div>
+    </div>
+
+    <div class="divider"></div>
+    <label class="lbl">Historial de recargas</label>
+    <div id="myRechargeHistory"><p style="color:var(--muted);font-size:13px">Sin recargas aun.</p></div>
+  </div>
+  <div class="panel">
+    <h3>&#x1F514; Mis Notificaciones <span id="userNotifCount" style="font-size:12px;color:var(--muted);font-weight:400"></span></h3>
+    <div id="userNotifsList"><p style="color:var(--muted);font-size:13px">Sin notificaciones aun.</p></div>
+  </div>
+  <div class="panel">
+    <h3>&#x1F4E6; Mis Pedidos</h3>
+    <div id="myOrdersList"><p style="color:var(--muted);font-size:13px">Sin pedidos aun.</p></div>
+  </div>
+
+  <!-- CREDENTIALS PANEL -->
+  <div class="panel">
+    <h3>&#x1F464; Mi Cuenta &amp; Seguridad</h3>
+
+    <!-- Email display -->
+    <label class="lbl">Correo electronico</label>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent2);flex-shrink:0"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      <span id="myAccountEmail" style="font-size:14px;color:var(--text);flex:1;word-break:break-all"></span>
+    </div>
+
+    <!-- Password display with eye toggle -->
+    <label class="lbl">Contrasena actual</label>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted);flex-shrink:0"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span id="myAccountPassDisplay" style="font-size:16px;color:var(--text);flex:1;letter-spacing:3px">&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;</span>
+      <button onclick="toggleMyPassword()" id="myPassEyeBtn" style="background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;transition:color 0.2s;flex-shrink:0" title="Ver / ocultar contrasena">
+        <svg id="eyeIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg id="eyeOffIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      </button>
+    </div>
+
+    <!-- Change password section -->
+    <div id="changePassSection" style="display:none">
+      <div class="divider"></div>
+      <label class="lbl">Nueva contrasena</label>
+      <div style="position:relative;margin-bottom:12px">
+        <input class="input-field" id="newPass1" type="password" placeholder="Minimo 6 caracteres" style="margin-bottom:0;padding-right:44px">
+        <button onclick="toggleField('newPass1')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;padding:4px">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <label class="lbl">Confirmar nueva contrasena</label>
+      <div style="position:relative;margin-bottom:14px">
+        <input class="input-field" id="newPass2" type="password" placeholder="Repite la nueva contrasena" style="margin-bottom:0;padding-right:44px">
+        <button onclick="toggleField('newPass2')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;padding:4px">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-primary btn-sm" onclick="saveNewPassword()" style="flex:1">Guardar nueva contrasena</button>
+        <button class="btn btn-sm" style="background:var(--surface2);color:var(--muted)" onclick="cancelChangePass()">Cancelar</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-sm" onclick="toggleChangePass()" id="changePassBtn" style="flex:1;background:rgba(124,58,237,0.15);color:#a78bfa;border:1px solid rgba(124,58,237,0.3)">
+        &#x1F511; Cambiar contrasena
+      </button>
+      <button class="btn btn-danger btn-sm" onclick="logoutUser()" style="flex:1">
+        &#x1F6AA; Cerrar sesion
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- AFFILIATE VIEW -->
+<div class="view" id="view-affiliate">
+  <header><div class="site-name" id="headerName2">SMMBoost Pro</div><div class="site-tagline">Panel de Afiliados</div></header>
+  <nav>
+    <button class="nav-btn" onclick="showView('store')">&#x1F3EA; Catalogo</button>
+    <button class="nav-btn" onclick="showView('my-account')">&#x1F4B3; Mi Cuenta</button>
+    <button class="nav-btn active" onclick="showView('affiliate')">&#x1F91D; Afiliados</button>
+    <button class="nav-btn" onclick="showView('admin-login')">&#x1F510; Admin</button>
+  </nav>
+  <div id="affLogin">
+    <div class="panel">
+      <h3>&#x1F91D; Panel de Afiliados</h3>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:18px">Gana un <strong style="color:var(--accent2)">10% de comision</strong> por cada venta confirmada. Los clientes por tu enlace ven precios con 10% adicional.</p>
+      <label class="lbl">Nombre</label><input class="input-field" id="affName" placeholder="Nombre o apodo">
+      <label class="lbl">Email</label><input class="input-field" id="affEmail" placeholder="tu@email.com" type="email">
+      <label class="lbl">Contrasena</label><input class="input-field" id="affPass" placeholder="Minimo 6 caracteres" type="password">
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-primary" onclick="affRegister()" style="flex:1">Registrarse</button>
+        <button class="btn" style="flex:1;background:var(--surface2);color:var(--text)" onclick="affLoginFn()">Iniciar sesion</button>
+      </div>
+    </div>
+  </div>
+  <div id="affDashboard" style="display:none">
+    <div class="panel">
+      <h3>Hola, <span id="affWelcome"></span> <span class="badge badge-green">Activo</span></h3>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-value" id="affClicks">0</div><div class="stat-label">Clics</div></div>
+        <div class="stat-card"><div class="stat-value" id="affPending">0</div><div class="stat-label">Pendientes</div></div>
+        <div class="stat-card"><div class="stat-value" id="affConfirmed">0</div><div class="stat-label">Confirmados</div></div>
+        <div class="stat-card"><div class="stat-value" id="affEarnings">0.00 Cr</div><div class="stat-label">Ganancias</div></div>
+      </div>
+      <label class="lbl">Tu enlace de afiliado</label>
+      <div class="ref-link-box"><input type="text" id="affLink" readonly><button class="copy-btn" onclick="copyAffLink()">Copiar</button></div>
+      <div class="divider"></div>
+      <label class="lbl">Pedidos confirmados</label>
+      <div id="affOrdersList"><p style="color:var(--muted);font-size:13px">Sin pedidos confirmados aun.</p></div>
+      <div class="divider"></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div style="flex:1"><label class="lbl">Solicitar pago</label><div style="font-size:12px;color:var(--muted)">Minimo 5.00 Cr</div></div>
+        <button class="btn btn-primary btn-sm" onclick="requestPayout()">Solicitar pago</button>
+      </div>
+      <div class="divider"></div>
+      <button class="btn btn-danger btn-sm" onclick="affLogout()">Cerrar sesion del panel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN VIEW -->
+<div class="view" id="view-admin-login">
+  <div class="login-wrap">
+    <div style="text-align:center;margin-bottom:26px">
+      <div style="font-size:44px">&#x1F510;</div>
+      <div class="site-name" style="margin-top:10px">Panel Admin</div>
+      <div style="color:var(--muted);font-size:13px;margin-top:4px">Solo para administradores</div>
+    </div>
+    <div class="panel">
+      <label class="lbl">Usuario</label>
+      <input class="input-field" id="adminUser" placeholder="Usuario">
+      <label class="lbl">Contrasena</label>
+      <input class="input-field" id="adminPass" placeholder="......" type="password" onkeydown="if(event.key==='Enter')adminLogin()">
+      <button class="btn btn-primary" style="width:100%" onclick="adminLogin()">Entrar al panel</button>
+    </div>
+    <nav style="margin-top:14px"><button class="nav-btn" onclick="showView('store')">Volver al catalogo</button></nav>
+  </div>
+</div>
+
+<!-- ADMIN PANEL VIEW -->
+<div class="view" id="view-admin">
+  <header>
+    <div class="site-name">Panel de Administracion</div>
+    <div class="site-tagline">Gestiona tu tienda SMM</div>
+  </header>
+  <nav>
+    <button class="nav-btn" onclick="showView('store')">&#x1F3EA; Ver tienda</button>
+    <button class="nav-btn" style="background:rgba(239,68,68,0.15);color:#f87171;border-color:rgba(239,68,68,0.3)" onclick="adminLogout()">Cerrar sesion</button>
+  </nav>
+  <div class="admin-tabs">
+    <button class="admin-tab active" onclick="switchTab('general')">&#x2699; General</button>
+    <button class="admin-tab" onclick="switchTab('credits')">&#x1FA99; Creditos</button>
+    <button class="admin-tab" onclick="switchTab('orders')" id="ordersTabBtn">&#x1F4E6; Pedidos <span id="pendingBadge" style="display:none;background:#f59e0b;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:100px;margin-left:4px">0</span></button>
+    <button class="admin-tab" onclick="switchTab('users')">&#x1F464; Usuarios</button>
+    <button class="admin-tab" onclick="switchTab('platforms')">&#x1F4F1; Plataformas</button>
+    <button class="admin-tab" onclick="switchTab('products')">&#x1F4B0; Productos</button>
+    <button class="admin-tab" onclick="switchTab('promos')">&#x1F4E3; Promos</button>
+    <button class="admin-tab" onclick="switchTab('affiliates')">&#x1F91D; Afiliados</button>
+    <button class="admin-tab" onclick="switchTab('ai')">&#x1F916; IA Editor</button>
+    <button class="admin-tab" onclick="switchTab('notifs')">&#x1F514; Notificaciones <span id="notifAdminBadge" style="display:none;background:#7c3aed;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:100px;margin-left:4px">0</span></button>
+  </div>
+
+  <div class="admin-section active" id="admin-general">
+    <div class="panel">
+      <h3>&#x2699; Configuracion General</h3>
+      <div class="form-row">
+        <div><label class="lbl">Nombre de la web</label><input class="input-field" id="cfg-name" placeholder="SMMBoost Pro"></div>
+        <div><label class="lbl">Tagline</label><input class="input-field" id="cfg-tagline" placeholder="Servicios SMM..."></div>
+      </div>
+      <div class="form-row">
+        <div><label class="lbl">WhatsApp</label><input class="input-field" id="cfg-whatsapp" placeholder="+1234567890"></div>
+        <div><label class="lbl">Email</label><input class="input-field" id="cfg-email" placeholder="tu@email.com"></div>
+      </div>
+      <label class="lbl">Foto de perfil</label>
+      <div class="img-upload-wrap">
+        <div class="img-upload-box" onclick="document.getElementById('cfg-photo-file').click()">
+          <div class="img-preview" id="profilePicPreview">
+            <img id="profilePicPreviewImg" src="" alt="" style="display:none">
+            <span id="profilePicPreviewEmoji">&#x1F680;</span>
+          </div>
+          <div class="img-upload-info">
+            <strong>Subir foto de perfil</strong>
+            <span>JPG, PNG, GIF &middot; Max 2MB &middot; Clic para seleccionar</span>
+          </div>
+          <button class="img-remove-btn" onclick="event.stopPropagation();removeProfilePic()">Quitar</button>
+        </div>
+        <input type="file" class="img-upload-input" id="cfg-photo-file" accept="image/*" onchange="handleProfilePicUpload(this)">
+      </div>
+      <label class="lbl">Emoji de perfil (alternativa si no hay foto)</label>
+      <input class="input-field" id="cfg-emoji" placeholder="Ej: escribe un emoji">
+      <div class="divider"></div>
+      <label class="lbl">Cambiar contrasena admin</label>
+      <div class="form-row">
+        <div><input class="input-field" id="cfg-np1" placeholder="Nueva contrasena" type="password"></div>
+        <div><input class="input-field" id="cfg-np2" placeholder="Repetir" type="password"></div>
+      </div>
+      <div class="divider"></div>
+      <h4 style="font-family:Syne,sans-serif;font-size:14px;margin-bottom:12px">&#x1F6A7; Modo Mantenimiento</h4>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px">Cuando este activo, <strong style="color:#f87171">solo el administrador</strong> puede ingresar. Los visitantes ven tu mensaje personalizado con foto.</p>
+      <div id="maintenanceStatus" style="margin-bottom:16px"></div>
+
+      <!-- PREVIEW card -->
+      <div id="maintPreviewCard" style="background:rgba(124,58,237,0.06);border:1px solid rgba(124,58,237,0.25);border-radius:16px;padding:16px;margin-bottom:18px;text-align:center;display:none">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">Vista previa del mensaje</div>
+        <div id="prevPhoto" style="width:60px;height:60px;border-radius:50%;border:2px solid rgba(124,58,237,0.4);margin:0 auto 10px;overflow:hidden;background:rgba(124,58,237,0.1);display:flex;align-items:center;justify-content:center;font-size:28px">&#x1F6E0;&#xFE0F;</div>
+        <div id="prevTitle" style="font-family:Syne,sans-serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:5px"></div>
+        <div id="prevMsg" style="font-size:12px;color:var(--muted);line-height:1.6"></div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label class="lbl">Titulo del aviso</label>
+          <input class="input-field" id="maint-title" placeholder="Ej: Sitio en mantenimiento" oninput="updateMaintPreview()">
+        </div>
+        <div>
+          <label class="lbl">Mensaje principal</label>
+          <input class="input-field" id="maint-msg" placeholder="Ej: Volvemos pronto..." oninput="updateMaintPreview()">
+        </div>
+      </div>
+      <label class="lbl">Mensaje secundario (opcional)</label>
+      <input class="input-field" id="maint-submsg" placeholder="Ej: Para consultas escribe al WhatsApp">
+      <label class="lbl">Foto de la pantalla de mantenimiento (opcional)</label>
+      <div class="img-upload-wrap">
+        <div class="img-upload-box" onclick="document.getElementById('maint-photo-file').click()">
+          <div class="img-preview" id="maintPhotoAdminPreview" style="background:var(--surface)">
+            <img id="maintPhotoAdminPreviewImg" src="" alt="" style="display:none">
+            <span style="font-size:22px">&#x1F5BC;&#xFE0F;</span>
+          </div>
+          <div class="img-upload-info">
+            <strong>Foto del mensaje de mantenimiento</strong>
+            <span>Aparecera como avatar en la pantalla &bull; Max 2MB</span>
+          </div>
+          <button class="img-remove-btn" onclick="event.stopPropagation();removeMaintPhoto()">Quitar</button>
+        </div>
+        <input type="file" class="img-upload-input" id="maint-photo-file" accept="image/*" onchange="handleMaintPhotoUpload(this)">
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+        <button class="btn" onclick="toggleMaintenance(true)" style="flex:1;background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);font-size:13px">&#x1F6A7; Activar mantenimiento</button>
+        <button class="btn" onclick="toggleMaintenance(false)" style="flex:1;background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);font-size:13px">&#x2705; Desactivar</button>
+      </div>
+      <div class="divider"></div>
+      <h4 style="font-family:Syne,sans-serif;font-size:14px;margin-bottom:12px">&#x2709;&#xFE0F; Configuracion de Emails (EmailJS)</h4>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Para enviar emails automaticos necesitas una cuenta gratuita en <a href="https://www.emailjs.com" target="_blank" style="color:var(--accent2)">emailjs.com</a>. Crea un servicio y una plantilla, y pega los IDs aqui.</p>
+      <div class="form-row">
+        <div><label class="lbl">EmailJS Public Key</label><input class="input-field" id="cfg-ejs-pubkey" placeholder="user_XXXXXXXXXXXX"></div>
+        <div><label class="lbl">Service ID</label><input class="input-field" id="cfg-ejs-service" placeholder="service_XXXXXXX"></div>
+      </div>
+      <div class="form-row">
+        <div><label class="lbl">Template ID (cliente)</label><input class="input-field" id="cfg-ejs-tmpl-client" placeholder="template_XXXXXXX"></div>
+        <div><label class="lbl">Template ID (admin)</label><input class="input-field" id="cfg-ejs-tmpl-admin" placeholder="template_XXXXXXX"></div>
+      </div>
+      <div id="emailTestResult" style="font-size:12px;margin-bottom:10px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="saveConfig()">&#x1F4BE; Guardar cambios</button>
+        <button class="btn btn-sm" style="background:var(--surface2);color:var(--text)" onclick="testEmailConfig()">Probar email</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-section" id="admin-credits">
+    <div class="recharge-box">
+      <h4>&#x1FA99; Recargar Creditos a Usuario</h4>
+      <label class="lbl">Paso 1: Ingresa el correo del cliente</label>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <input class="input-field" id="rc-email" placeholder="correo@ejemplo.com" type="email" style="margin-bottom:0;flex:1">
+        <button class="btn btn-primary btn-sm" onclick="verifyUserForRecharge()" style="flex-shrink:0">Buscar</button>
+      </div>
+      <div class="verify-result" id="verifyResult"></div>
+      <label class="lbl">Paso 2: Cantidad de creditos a transferir</label>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <input class="input-field" id="rc-amount" placeholder="Ej: 10, 50, 100" type="number" min="1" style="margin-bottom:0;flex:1">
+        <button class="btn btn-gold btn-sm" onclick="rechargeUser()" style="flex-shrink:0">Transferir</button>
+      </div>
+      <p style="font-size:11px;color:var(--muted)">Siempre verifica el nombre del usuario antes de transferir.</p>
+    </div>
+    <div class="panel">
+      <h3>&#x1F4CB; Historial de Recargas</h3>
+      <div id="rechargeHistory"><p style="color:var(--muted);font-size:13px">Sin recargas registradas.</p></div>
+    </div>
+  </div>
+
+  <div class="admin-section" id="admin-orders">
+    <div class="panel">
+      <h3>&#x1F4E6; Pedidos Recibidos</h3>
+      <div class="alert-info">Al confirmar un pedido de afiliado se acredita el 10% automaticamente.</div>
+      <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
+        <button class="btn btn-sm" style="background:var(--surface2);color:var(--text)" onclick="filterOrders('all')">Todos</button>
+        <button class="btn btn-sm" style="background:rgba(234,179,8,0.15);color:#facc15;border:1px solid rgba(234,179,8,0.2)" onclick="filterOrders('pending')">Pendientes</button>
+        <button class="btn btn-sm btn-success" onclick="filterOrders('confirmed')">Confirmados</button>
+        <button class="btn btn-sm btn-danger" onclick="filterOrders('cancelled')">Cancelados</button>
+      </div>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+  <div class="admin-section" id="admin-users">
+    <div class="panel">
+      <h3>&#x1F464; Usuarios Registrados</h3>
+      <div id="usersList"></div>
+    </div>
+  </div>
+
+  <div class="admin-section" id="admin-platforms">
+    <div class="panel">
+      <h3>&#x1F4F1; Gestionar Plataformas</h3>
+      <div id="platformsList"></div>
+      <div class="divider"></div>
+      <label class="lbl">Agregar nueva plataforma</label>
+      <label class="lbl">Nombre</label>
+      <input class="input-field" id="np-plname" placeholder="Ej: Twitter, Threads...">
+      <input type="hidden" id="np-plicon" value="">
+      <input type="hidden" id="np-plcolor" value="#7c3aed">
+      <label class="lbl">Foto / icono de la plataforma (obligatorio)</label>
+      <div class="img-upload-wrap">
+        <div class="img-upload-box" onclick="document.getElementById('np-plimg-file').click()">
+          <div class="img-preview" id="newPlatformImgPreview" style="background:var(--surface)">
+            <img id="newPlatformImgPreviewImg" src="" alt="" style="display:none">
+            <span>&#x1F4F1;</span>
+          </div>
+          <div class="img-upload-info">
+            <strong>Sube la foto del icono &#x1F4F7;</strong>
+            <span>Esta foto sera el icono de la plataforma en el catalogo</span>
+          </div>
+          <button class="img-remove-btn" onclick="event.stopPropagation();removePlatformImg()">Quitar</button>
+        </div>
+        <input type="file" class="img-upload-input" id="np-plimg-file" accept="image/*" onchange="handlePlatformImgUpload(this)">
+      </div>
+      <button class="btn btn-primary" onclick="addPlatform()">+ Agregar plataforma</button>
+    </div>
+  </div>
+
+  <div class="admin-section" id="admin-products">
+    <div class="panel">
+      <h3>&#x1F4B0; Gestionar Productos</h3>
+      
+      <div id="productsList"></div>
+      <div class="divider"></div>
+      <label class="lbl">Agregar nuevo producto</label>
+      <div class="form-row">
+        <div><label class="lbl">Nombre del servicio</label><input class="input-field" id="np-name" placeholder="Ej: 100 Seguidores"></div>
+        <div><label class="lbl">Plataforma</label><select class="input-field" id="np-platform"></select></div>
+      </div>
+      <div class="form-row">
+        <div><label class="lbl">Categoria</label><select class="input-field" id="np-cat"><option value="followers">Seguidores/Suscriptores</option><option value="likes">Likes</option><option value="views">Vistas/Reproducciones</option></select></div>
+        <div><label class="lbl">Costo en Creditos</label><input class="input-field" id="np-price" placeholder="Ej: 1, 1.5, 3.5" type="number" step="0.5" min="0.5"></div>
+      </div>
+      <div class="form-row">
+        <div><label class="lbl">Cantidad (unidades)</label><input class="input-field" id="np-qty" placeholder="Ej: 100, 500, 1000"></div>
+        <div><label class="lbl">Descripcion</label><input class="input-field" id="np-desc" placeholder="Ej: Alta calidad"></div>
+      </div>
+      <label class="lbl">Etiqueta</label>
+      <select class="input-field" id="np-tag" onchange="document.getElementById('customTagWrap').style.display=this.value==='custom'?'block':'none'">
+        <option value="">Sin etiqueta</option>
+        <option value="promo">Promo Especial</option>
+        <option value="hot">Mas Vendido</option>
+        <option value="rec">Recomendado</option>
+        <option value="new">Nuevo</option>
+        <option value="custom">Personalizada</option>
+      </select>
+      <div id="customTagWrap" style="display:none"><input class="input-field" id="np-customtag" placeholder="Texto de etiqueta"></div>
+      <button class="btn btn-primary" onclick="addProduct()">+ Agregar producto</button>
+    </div>
+  </div>
+
+  <div class="admin-section" id="admin-promos">
+    <div class="panel">
+      <h3>&#x1F4E3; Promociones / Anuncios</h3>
+      <p style="color:var(--muted);font-size:12px;margin-bottom:14px">La promocion activa se muestra como popup al entrar a la web.</p>
+      <div id="promoStatusBox" style="margin-bottom:14px"></div>
+      <label class="lbl">Titulo</label><input class="input-field" id="promo-title" placeholder="Ej: SUPER OFERTA HOY">
+      <label class="lbl">Descripcion</label><textarea class="input-field" id="promo-desc" placeholder="Describe la promocion..." rows="3" style="resize:vertical"></textarea>
+      <label class="lbl">Etiqueta del banner</label><input class="input-field" id="promo-label" placeholder="Ej: OFERTA LIMITADA">
+      <label class="lbl">Imagen del popup (opcional)</label>
+      <div class="img-upload-wrap">
+        <div class="img-upload-box" onclick="document.getElementById('promo-img-file').click()">
+          <div class="img-preview" id="promoImgPreview" style="background:var(--surface)">
+            <img id="promoImgPreviewImg" src="" alt="" style="display:none">
+            <span>&#x1F4F7;</span>
+          </div>
+          <div class="img-upload-info">
+            <strong>Imagen de la promocion (opcional)</strong>
+            <span>Se mostrara en el popup junto con el texto</span>
+          </div>
+          <button class="img-remove-btn" onclick="event.stopPropagation();removePromoImg()">Quitar</button>
+        </div>
+        <input type="file" class="img-upload-input" id="promo-img-file" accept="image/*" onchange="handlePromoImgUpload(this)">
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" style="flex:1" onclick="savePromo(true)">&#x1F7E2; Activar</button>
+        <button class="btn btn-danger" onclick="savePromo(false)">Desactivar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="admin-section" id="admin-ai">
+    <div class="panel">
+      <h3>&#x1F916; Agente IA &mdash; Editor Autonomo</h3>
+      <p style="color:var(--muted);font-size:12px;margin-bottom:16px">Describe en lenguaje natural los cambios que quieres hacer en tu web. La IA los aplica automaticamente. <strong style="color:var(--accent2)">100% Gratis con Google Gemini.</strong></p>
+
+      <!-- Provider selector -->
+      <label class="lbl">Proveedor de IA</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px" id="aiProviderPicker">
+        <div id="provGroq" onclick="selectAiProvider('groq')" style="border:2px solid var(--accent3);border-radius:12px;padding:12px;cursor:pointer;text-align:center;background:rgba(16,185,129,0.1)">
+          <div style="font-size:20px;margin-bottom:4px">&#x26A1;</div>
+          <div style="font-family:Syne,sans-serif;font-size:11px;font-weight:700;color:var(--accent3)">Groq</div>
+          <div style="font-size:9px;color:var(--accent3);margin-top:2px">&#x2B50; RECOMENDADO</div>
+        </div>
+        <div id="provGemini" onclick="selectAiProvider('gemini')" style="background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;text-align:center">
+          <div style="font-size:20px;margin-bottom:4px">&#x1F3A8;</div>
+          <div style="font-family:Syne,sans-serif;font-size:11px;font-weight:700;color:var(--muted)">Gemini</div>
+          <div style="font-size:9px;color:var(--accent3);margin-top:2px">&#x2705; GRATIS</div>
+        </div>
+        <div id="provOpenRouter" onclick="selectAiProvider('openrouter')" style="background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;text-align:center">
+          <div style="font-size:20px;margin-bottom:4px">&#x1F310;</div>
+          <div style="font-family:Syne,sans-serif;font-size:11px;font-weight:700;color:var(--muted)">OpenRouter</div>
+          <div style="font-size:9px;color:var(--accent3);margin-top:2px">&#x2705; GRATIS</div>
+        </div>
+      </div>
+
+      <!-- API Key input -->
+      <div class="ai-key-box" style="margin-bottom:8px">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent2);flex-shrink:0"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <input type="password" id="aiApiKey" placeholder="Pega tu API Key aqui..." onchange="saveAiKey()">
+        <button class="copy-btn" onclick="toggleAiKey()" style="background:var(--surface2);color:var(--text)">&#x1F441;</button>
+      </div>
+      <div id="aiKeyHelp" style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.6"></div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+        <button class="btn btn-sm btn-success" onclick="testAiConnection()">&#x26A1; Probar conexion</button>
+        <a id="aiGetKeyLink" href="#" target="_blank" class="btn btn-sm" style="background:var(--surface2);color:var(--text);text-decoration:none">&#x1F511; Obtener API Key gratis</a>
+      </div>
+      <div id="aiConnectionStatus" style="font-size:12px;margin-bottom:14px"></div>
+
+      <!-- Pending changes bar -->
+      <div class="pending-changes-bar" id="pendingChangesBar">
+        <p id="pendingChangesText">La IA propone cambios. Revisa y aplica o descarta.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-success" onclick="applyAiChanges()">&#x2705; Aplicar y descargar</button>
+          <button class="btn btn-sm btn-danger" onclick="discardAiChanges()">&#x274C; Descartar</button>
+        </div>
+      </div>
+      <div class="ai-diff-preview" id="aiDiffPreview"></div>
+
+      <!-- Chat -->
+      <div class="ai-chat" id="aiChat">
+        <div class="ai-chat-messages" id="aiMessages">
+          <div class="ai-msg system">&#x1F916; Agente listo. Selecciona un proveedor, pega tu API Key y escribe que cambios quieres.</div>
+        </div>
+        <div class="ai-chat-input">
+          <textarea id="aiInput" placeholder="Ej: Cambia el color de los botones a azul, agrega una seccion de FAQ..." rows="2" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAiMessage();}"></textarea>
+          <button class="ai-send-btn" id="aiSendBtn" onclick="sendAiMessage()">Enviar</button>
+        </div>
+      </div>
+
+      <!-- Rollback -->
+      <div class="divider"></div>
+      <h4 style="font-family:Syne,sans-serif;font-size:14px;margin-bottom:8px">&#x23F3; Versiones anteriores (Rollback)</h4>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Antes de cada cambio se guarda una copia automatica. Maximo 5 versiones.</p>
+      <div class="rollback-list" id="rollbackList"><p style="color:var(--muted);font-size:13px">Sin versiones guardadas aun.</p></div>
+    </div>
+  </div>
+
+
+  <div class="admin-section" id="admin-notifs">
+    <div class="panel">
+      <h3>&#x1F514; Historial de Notificaciones</h3>
+      <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
+        <button class="btn btn-sm" style="background:var(--surface2);color:var(--text)" onclick="filterNotifs('all')">Todas</button>
+        <button class="btn btn-sm" style="background:rgba(245,158,11,0.15);color:#facc15;border:1px solid rgba(245,158,11,0.2)" onclick="filterNotifs('new_order')">Nuevos pedidos</button>
+        <button class="btn btn-sm btn-success" onclick="filterNotifs('completed')">Completados</button>
+        <button class="btn btn-sm btn-danger" onclick="filterNotifs('cancelled')">Cancelados</button>
+        <button class="btn btn-sm" onclick="markAllNotifsRead()" style="background:var(--accent);color:#fff;margin-left:auto">Marcar leidas</button>
+      </div>
+      <div id="adminNotifsList"></div>
+    </div>
+  </div>
+
+  <div class="admin-section" id="admin-affiliates">
+    <div class="panel">
+      <h3>&#x1F91D; Afiliados Registrados</h3>
+      <div id="affiliatesList"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ============================================================
+// SVG BRAND ICONS
+// ============================================================
+var SVGS = {};
+SVGS['instagram'] = '<svg viewBox="0 0 24 24" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ig1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f09433"/><stop offset="0.25" stop-color="#e6683c"/><stop offset="0.5" stop-color="#dc2743"/><stop offset="0.75" stop-color="#cc2366"/><stop offset="1" stop-color="#bc1888"/></linearGradient></defs><rect width="24" height="24" rx="5" fill="url(#ig1)"/><rect x="6.5" y="6.5" width="11" height="11" rx="3" stroke="white" stroke-width="1.5" fill="none"/><circle cx="12" cy="12" r="3" stroke="white" stroke-width="1.5" fill="none"/><circle cx="16.5" cy="7.5" r="1" fill="white"/></svg>';
+SVGS['youtube']   = '<svg viewBox="0 0 24 24" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="5" fill="#FF0000"/><path d="M19.6 8.2c-.2-.7-.7-1.3-1.4-1.5C17 6.5 12 6.5 12 6.5s-5 0-6.2.3c-.7.2-1.2.7-1.4 1.5C4.2 9.4 4.2 12 4.2 12s0 2.6.2 3.8c.2.7.7 1.3 1.4 1.5C7 17.5 12 17.5 12 17.5s5 0 6.2-.3c.7-.2 1.2-.7 1.4-1.5.2-1.2.2-3.7.2-3.7s0-2.6-.2-3.8zm-9 5.8V10l4.3 2-4.3 2z" fill="white"/></svg>';
+SVGS['facebook']  = '<svg viewBox="0 0 24 24" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="5" fill="#1877F2"/><path d="M16.7 15.3l.4-2.8h-2.7v-1.8c0-.8.4-1.5 1.5-1.5h1.2V6.7s-1-.2-2.1-.2c-2.2 0-3.6 1.4-3.6 3.8v2.2H8.8v2.8h2.6V22h3.2v-6.7h2.1z" fill="white"/></svg>';
+SVGS['tiktok']    = '<svg viewBox="0 0 24 24" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="5" fill="#010101"/><path d="M17 8.5a3.8 3.8 0 0 1-2.3-.8v5.3a4 4 0 1 1-3.4-4v2.2a1.8 1.8 0 1 0 1.2 1.7V4h2.2a3.8 3.8 0 0 0 2.3 3.6V8.5z" fill="#69C9D0"/><path d="M16.5 8a3.8 3.8 0 0 1-2.3-.8v5.3a4 4 0 1 1-3.4-4v2.2a1.8 1.8 0 1 0 1.2 1.7V3.5h2.2A3.8 3.8 0 0 0 16.5 7V8z" fill="white"/></svg>';
+SVGS['whatsapp']  = '<svg viewBox="0 0 24 24" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="5" fill="#25D366"/><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4zm4.7 10.9c-.2.6-1.2 1.1-1.6 1.2-.4 0-.8.1-2.4-.5-2-1-3.3-3-3.4-3.2-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.6-.3h.5c.1 0 .3 0 .5.4l.6 1.6c.1.2.1.4 0 .5l-.3.5-.3.3c.1.2.6.9 1.2 1.5.7.7 1.4 1 1.6 1.1l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.4s-.1.8-.3 1z" fill="white"/></svg>';
+SVGS['twitter']   = '<svg viewBox="0 0 24 24" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="5" fill="#000"/><path d="M13.5 10.6L18.9 4h-1.3l-4.7 5.5L8.9 4H4.5l5.6 8.2L4.5 20h1.3l4.9-5.7 3.9 5.7h4.4L13.5 10.6zm-1.7 2l-.6-.8-4.7-6.7h2l3.8 5.5.6.8 4.9 7.1h-2l-4-5.9z" fill="white"/></svg>';
+SVGS['telegram']  = '<svg viewBox="0 0 24 24" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="5" fill="#2AABEE"/><path d="M5 11.6l13-5c.6-.2 1.1.1.9.8l-2.2 10.4c-.2.7-.6.9-1.2.5l-3.3-2.4-1.6 1.5c-.2.2-.4.3-.8.3l.3-3.4 6.7-6.1c.3-.3-.1-.4-.5-.2L8.2 13.5 5 12.5c-.7-.2-.7-.7.1-1z" fill="white"/></svg>';
+SVGS['snapchat']  = '<svg viewBox="0 0 24 24" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="5" fill="#FFFC00"/><path d="M12 4.5c-1.8 0-3.3 1.5-3.3 3.3v.6c-.3.1-.7.2-.9.1-.2.1-.2.4 0 .5.4.2.8.5.9.8-.3.5-.7 1.3-1.7 1.6-.2.1-.2.4.1.5.6.1 1.2.5 1.3.6 0 .2.1.3.1.4-.1.1-.3.2-.5.2-.3.1-.7.2-.9.4-.1.1-.1.3.1.4.2.2.5.3 1 .3.4 0 .9.1 1.4.4.8.5 1.7.7 2.8.7s2-.3 2.8-.7c.5-.3.9-.4 1.4-.4.4 0 .8-.1 1-.3.1-.1.1-.3-.1-.4-.2-.2-.6-.3-.9-.4-.2-.1-.4-.1-.5-.2 0-.1.1-.2.1-.4.2-.1.7-.5 1.3-.6.3-.1.3-.4.1-.5-1-.3-1.4-1.1-1.7-1.6.1-.3.5-.6.9-.8.2-.1.2-.4 0-.5-.2.1-.6 0-.9-.1v-.6C15.3 6 13.8 4.5 12 4.5z" fill="#333"/></svg>';
+
+function getIcon(key, size, customImg) {
+  var s = size || 44;
+  if (customImg && customImg.length > 10) return '<img src="'+customImg+'" style="width:'+s+'px;height:'+s+'px;border-radius:8px;object-fit:cover;display:block">';
+  var k = (key||'').toLowerCase().trim();
+  if (SVGS[k]) return SVGS[k].replace('width="44"','width="'+s+'"').replace('height="44"','height="'+s+'"');
+  // Try emoji or short text fallback
+  if (key && key.length <= 4) return '<span style="font-size:'+Math.round(s*0.75)+'px;line-height:1">'+key+'</span>';
+  return '<span style="font-size:'+Math.round(s*0.75)+'px;line-height:1;color:var(--muted)">?</span>';
+}
+
+// ============================================================
+// CONSTANTS
+// ============================================================
+var ADMIN_USER = 'admin';
+var ADMIN_PASS = 'admin123';
+var ADMIN_SK   = 'smm_admin_sess';
+var USERS_KEY  = 'smm_users';
+var USER_SK    = 'smm_user_sess';
+var RECHARGE_KEY = 'smm_recharges';
+
+var TAG_LABELS  = {promo:'Promo Especial', hot:'Mas Vendido', rec:'Recomendado', 'new':'Nuevo', custom:''};
+var TAG_CLASSES = {promo:'tag-promo', hot:'tag-hot', rec:'tag-rec', 'new':'tag-new', custom:'tag-custom'};
+
+// ============================================================
+// STATE
+// ============================================================
+var state = {
+  config:{name:'SMMBoost Pro',tagline:'Servicios SMM al mejor precio',whatsapp:'+1234567890',email:'contacto@smmboost.com',photo:'',emoji:'',isMaintenance:false,maintMessage:'Estamos mejorando nuestra plataforma. Volvemos pronto.',maintImage:'',maintSubMsg:''},
+  platforms:[
+    {id:'instagram',name:'Instagram',icon:'instagram',color:'#e1306c'},
+    {id:'youtube',name:'YouTube',icon:'youtube',color:'#ff0000'},
+    {id:'facebook',name:'Facebook',icon:'facebook',color:'#1877f2'},
+    {id:'tiktok',name:'TikTok',icon:'tiktok',color:'#010101'},
+    {id:'whatsapp',name:'WhatsApp',icon:'whatsapp',color:'#25d366'}
+  ],
+  products:[
+    {id:'p1',platform:'instagram',category:'followers',name:'100 Seguidores',qty:'100',price:1,desc:'Alta calidad',tag:''},
+    {id:'p2',platform:'instagram',category:'followers',name:'500 Seguidores',qty:'500',price:3,desc:'Entrega 24h',tag:'hot'},
+    {id:'p3',platform:'instagram',category:'followers',name:'1000 Seguidores',qty:'1000',price:5,desc:'Garantizados',tag:'rec'},
+    {id:'p4',platform:'instagram',category:'followers',name:'5000 Seguidores',qty:'5000',price:20,desc:'Premium',tag:'promo'},
+    {id:'p5',platform:'instagram',category:'likes',name:'100 Likes',qty:'100',price:0.5,desc:'Rapido',tag:''},
+    {id:'p6',platform:'instagram',category:'likes',name:'500 Likes',qty:'500',price:2,desc:'Reales',tag:''},
+    {id:'p7',platform:'instagram',category:'likes',name:'1000 Likes',qty:'1000',price:3.5,desc:'Sin caida',tag:'hot'},
+    {id:'p8',platform:'instagram',category:'views',name:'1000 Vistas',qty:'1000',price:0.5,desc:'Instantaneo',tag:''},
+    {id:'p9',platform:'instagram',category:'views',name:'5000 Vistas',qty:'5000',price:2,desc:'Reels y Videos',tag:'rec'},
+    {id:'p10',platform:'instagram',category:'views',name:'10000 Vistas',qty:'10000',price:3.5,desc:'Alta retencion',tag:''},
+    {id:'p11',platform:'youtube',category:'followers',name:'100 Suscriptores',qty:'100',price:1.5,desc:'Reales',tag:''},
+    {id:'p12',platform:'youtube',category:'followers',name:'500 Suscriptores',qty:'500',price:6,desc:'Permanentes',tag:'rec'},
+    {id:'p13',platform:'youtube',category:'views',name:'1000 Reproducciones',qty:'1000',price:1,desc:'Alta retencion',tag:''},
+    {id:'p14',platform:'youtube',category:'likes',name:'100 Likes',qty:'100',price:0.5,desc:'Naturales',tag:''},
+    {id:'p15',platform:'tiktok',category:'followers',name:'500 Seguidores',qty:'500',price:2.5,desc:'Reales',tag:''},
+    {id:'p16',platform:'tiktok',category:'views',name:'5000 Vistas',qty:'5000',price:1.5,desc:'Instantaneo',tag:'hot'},
+    {id:'p17',platform:'tiktok',category:'likes',name:'200 Likes',qty:'200',price:1,desc:'Rapido',tag:''},
+    {id:'p18',platform:'facebook',category:'followers',name:'200 Seguidores',qty:'200',price:1.5,desc:'Reales',tag:''},
+    {id:'p19',platform:'facebook',category:'likes',name:'100 Likes',qty:'100',price:0.5,desc:'Naturales',tag:''},
+    {id:'p20',platform:'whatsapp',category:'followers',name:'100 Miembros canal',qty:'100',price:2.5,desc:'Reales',tag:'new'},
+    {id:'p21',platform:'whatsapp',category:'followers',name:'500 Miembros canal',qty:'500',price:10,desc:'Premium',tag:''}
+  ],
+  orders:[],
+  promo:{active:false,title:'',desc:'',label:'PROMOCION'},
+  affiliates:[],
+  currentAff:null,
+  isAdmin:false,
+  emailjs:null,
+  apiConfig:{url:'',key:'',enabled:false},
+  providerServices:[],
+  currentUser:null,
+  affMult:1,
+  nav:{platform:null,category:null},
+  orderFilter:'all',
+  verifiedUser:null
+};
+
+// ============================================================
+// AFFILIATE REF
+// ============================================================
+var refCode = '';
+try { var _up=new URLSearchParams(window.location.search); refCode=_up.get('ref')||''; } catch(e){}
+if (refCode) {
+  state.affMult = 1.10;
+  var _ab=document.getElementById('affBanner');
+  if(_ab) _ab.style.display='block';
+  try {
+    var _af=JSON.parse(localStorage.getItem('smm_affs')||'[]');
+    for(var _i=0;_i<_af.length;_i++) if(_af[_i].code===refCode){_af[_i].clicks=(_af[_i].clicks||0)+1;break;}
+    localStorage.setItem('smm_affs',JSON.stringify(_af));
+  } catch(e){}
+}
+
+// ============================================================
+// STORAGE
+// ============================================================
+function loadState() {
+  try {
+    var s=JSON.parse(localStorage.getItem('smm_state')||'null');
+    if(s){
+      if(s.config)    state.config=s.config;
+      if(s.platforms) state.platforms=s.platforms;
+      if(s.products)  state.products=s.products;
+      if(s.orders)    state.orders=s.orders;
+      if(s.promo)     state.promo=s.promo;
+      if(s.adminPass) ADMIN_PASS=s.adminPass;
+      if(s.emailjs) state.emailjs=s.emailjs;
+
+    }
+    state.affiliates=JSON.parse(localStorage.getItem('smm_affs')||'[]');
+    if(localStorage.getItem(ADMIN_SK)==='1') state.isAdmin=true;
+    var usid=localStorage.getItem(USER_SK);
+    if(usid){ var users=getUsers(); for(var i=0;i<users.length;i++) if(users[i].id===usid){state.currentUser=users[i];break;} }
+  } catch(e){}
+}
+function saveState() {
+  try {
+    localStorage.setItem('smm_state',JSON.stringify({
+      config:state.config,platforms:state.platforms,products:state.products,
+      orders:state.orders,promo:state.promo,adminPass:ADMIN_PASS,
+      emailjs:state.emailjs||null
+    }));
+    localStorage.setItem('smm_affs',JSON.stringify(state.affiliates));
+  } catch(e){}
+}
+function getUsers(){ try{return JSON.parse(localStorage.getItem(USERS_KEY)||'[]');}catch(e){return[];} }
+function saveUsers(u){ try{localStorage.setItem(USERS_KEY,JSON.stringify(u));}catch(e){} }
+function getUserById(id){ var u=getUsers(); for(var i=0;i<u.length;i++) if(u[i].id===id) return u[i]; return null; }
+function getUserByEmail(email){ var u=getUsers(); for(var i=0;i<u.length;i++) if(u[i].email===email.toLowerCase().trim()) return u[i]; return null; }
+function updateUser(updated){ var u=getUsers(); for(var i=0;i<u.length;i++) if(u[i].id===updated.id){u[i]=updated;break;} saveUsers(u); state.currentUser=updated; }
+function getRecharges(){ try{return JSON.parse(localStorage.getItem(RECHARGE_KEY)||'[]');}catch(e){return[];} }
+function saveRecharges(r){ try{localStorage.setItem(RECHARGE_KEY,JSON.stringify(r));}catch(e){} }
+
+loadState();
+
+// ============================================================
+// AUTH GATE
+// ============================================================
+function switchAuthTab(t){
+  document.getElementById('tabReg').classList.toggle('active',t==='reg');
+  document.getElementById('tabLog').classList.toggle('active',t==='log');
+  document.getElementById('authRegForm').style.display=t==='reg'?'block':'none';
+  document.getElementById('authLogForm').style.display=t==='log'?'block':'none';
+  document.getElementById('authErr').textContent='';
+}
+function hashPass(p){ var h=0,i,c; for(i=0;i<p.length;i++){c=p.charCodeAt(i);h=((h<<5)-h)+c;h=h&h;} return h.toString(36); }
+
+function doRegister(){
+  var name=document.getElementById('regName').value.trim();
+  var email=document.getElementById('regEmail').value.trim().toLowerCase();
+  var pass=document.getElementById('regPass').value;
+  var pass2=document.getElementById('regPass2').value;
+  var err=document.getElementById('authErr');
+  if(!name||!email||!pass){err.textContent='Completa todos los campos.';return;}
+  if(pass.length<6){err.textContent='La contrasena debe tener al menos 6 caracteres.';return;}
+  if(pass!==pass2){err.textContent='Las contrasenas no coinciden.';return;}
+  if(!/^[^@]+@[^@]+\.[^@]+$/.test(email)){err.textContent='Ingresa un email valido.';return;}
+  if(getUserByEmail(email)){err.textContent='Este email ya esta registrado. Inicia sesion.';return;}
+  var users=getUsers();
+  var u={id:'u'+Date.now(),name:name,email:email,passHash:hashPass(pass),pass:pass,credits:0,totalSpent:0,joined:new Date().toLocaleDateString('es')};
+  users.push(u); saveUsers(users);
+  localStorage.setItem(USER_SK,u.id);
+  state.currentUser=u; openApp();
+}
+
+function doLogin(){
+  var email=document.getElementById('logEmail').value.trim().toLowerCase();
+  var pass=document.getElementById('logPass').value;
+  var err=document.getElementById('authErr');
+  if(!email||!pass){err.textContent='Ingresa tu email y contrasena.';return;}
+  var ph=hashPass(pass);
+  var users=getUsers();
+  for(var i=0;i<users.length;i++){
+    if(users[i].email===email&&users[i].passHash===ph){
+      state.currentUser=users[i]; localStorage.setItem(USER_SK,users[i].id); openApp(); return;
+    }
+  }
+  err.textContent='Email o contrasena incorrectos.';
+}
+
+function openApp(){
+  document.getElementById('authGate').style.display='none';
+  if(isMaintMode()){
+    showMaintenanceWall();
+    return;
+  }
+  updateHeader();
+  renderStore();
+  setTimeout(checkPromo, 1200);
+}
+
+function logoutUser(){
+  state.currentUser=null;
+  localStorage.removeItem(USER_SK);
+  // Show auth gate with LOGIN tab active (not register)
+  document.getElementById('authGate').style.display='flex';
+  document.getElementById('authErr').textContent='';
+  document.getElementById('logEmail').value='';
+  document.getElementById('logPass').value='';
+  switchAuthTab('log');
+}
+
+// ============================================================
+// PROMO
+// ============================================================
+function checkPromo(){
+  // Show EVERY time the user enters or reloads — no session gate
+  if(!state.promo||!state.promo.active||!state.promo.title) return;
+  document.getElementById('promoLabel').textContent=state.promo.label||'PROMOCION';
+  document.getElementById('promoTitle').textContent=state.promo.title;
+  document.getElementById('promoDesc').textContent=state.promo.desc;
+  var pImg=document.getElementById('promoPopupImg');
+  if(pImg){
+    if(state.promo.image){pImg.src=state.promo.image;pImg.style.display='block';}
+    else{pImg.style.display='none';}
+  }
+  setTimeout(function(){ document.getElementById('promoOverlay').classList.add('open'); },900);
+}
+function closePromo(){ document.getElementById('promoOverlay').classList.remove('open'); }
+
+function goToPromoOffers(){
+  closePromo();
+  showView('store');
+  // Render a dedicated promo page with ONLY promo-special products
+  var promoProds = [];
+  for(var i=0;i<state.products.length;i++){
+    if(state.products[i].tag==='promo') promoProds.push(state.products[i]);
+  }
+  var userCr = getUserCredits();
+  var html = '';
+
+  // Header banner
+  html += '<div style="background:linear-gradient(135deg,rgba(239,68,68,0.15),rgba(245,158,11,0.1));border:2px solid rgba(239,68,68,0.35);border-radius:20px;padding:24px 20px;margin-bottom:24px;text-align:center">';
+  html += '<div style="font-size:36px;margin-bottom:8px">&#x1F525;</div>';
+  html += '<div style="font-family:Syne,sans-serif;font-size:22px;font-weight:800;color:#f87171;margin-bottom:6px">Ofertas Especiales</div>';
+  html += '<div style="font-size:13px;color:var(--muted)">Promociones exclusivas &mdash; Tiempo limitado</div></div>';
+
+  if(promoProds.length === 0){
+    html += '<div style="text-align:center;padding:40px 20px">';
+    html += '<div style="font-size:48px;margin-bottom:16px">&#x1F4CB;</div>';
+    html += '<div style="font-family:Syne,sans-serif;font-size:16px;font-weight:700;margin-bottom:8px">No hay ofertas especiales activas</div>';
+    html += '<div style="font-size:13px;color:var(--muted);margin-bottom:20px">El administrador aun no ha marcado productos como Promo Especial.</div>';
+    html += '<button class="nav-btn active" onclick="goHome()">&#x1F3EA; Ver catalogo completo</button></div>';
+  } else {
+    html += '<div class="products-list">';
+    for(var k=0;k<promoProds.length;k++){
+      var pr = promoProds[k];
+      var pl = getPlatform(pr.platform);
+      var cc = parseFloat(pr.price) * state.affMult;
+      var dc = cc.toFixed(cc%1===0?0:1);
+      var canAfford = userCr >= cc;
+      var _ms = getMaintState();
+      var _isAdm = state.isAdmin || (localStorage.getItem(ADMIN_SK)==='1');
+      var maintLocked = _ms && _ms.active && !_isAdm;
+      var btnCls, btnLbl, btnClick;
+      if(maintLocked){
+        btnCls = 'buy-btn maint-locked'; btnLbl = 'En mantenimiento'; btnClick = 'return false';
+      } else if(!canAfford){
+        btnCls = 'buy-btn insufficient'; btnLbl = 'Saldo insuficiente'; btnClick = 'showInsufMsg()';
+      } else {
+        btnCls = 'buy-btn'; btnLbl = '&#x1F6D2; Pedir ahora'; btnClick = "openOrder('"+pr.id+"')";
+      }
+      html += '<div class="product-card" style="border-color:rgba(239,68,68,0.4);background:linear-gradient(135deg,var(--surface),rgba(239,68,68,0.04))">';
+      html += '<div class="product-info">';
+      html += '<div class="product-name">'+pr.name+' <span class="tag tag-promo">&#x1F525; Promo Especial</span></div>';
+      html += '<div class="product-desc">'+pr.desc+'</div>';
+      html += '<div class="product-qty" style="display:flex;align-items:center;gap:5px">'+getIcon(pl.icon,14,pl.customImg)+'&nbsp;'+pl.name+' &bull; '+pr.qty+' unidades</div>';
+      html += '</div>';
+      html += '<div class="product-right">';
+      html += '<div class="credit-price">&#x1FA99; '+dc+' <small>Cr</small></div>';
+      html += '<button class="'+btnCls+'" onclick="'+btnClick+'">'+btnLbl+'</button>';
+      html += '</div></div>';
+    }
+    html += '</div>';
+    html += '<div style="text-align:center;margin-top:4px;padding-bottom:10px">';
+    html += '<button class="nav-btn" onclick="goHome()">&#x1F3EA; Ver catalogo completo</button>';
+    html += '</div>';
+  }
+
+  document.getElementById('storeContent').innerHTML = html;
+  window.scrollTo(0,0);
+}
+
+
+function shareWebsite(){
+  var url = window.location.href.split('?')[0];
+  var text = (state.config.name || 'SMMBoost Pro') + ' - Servicios SMM al mejor precio';
+  if(navigator.share){
+    navigator.share({title: state.config.name || 'SMMBoost Pro', text: text, url: url})
+      .catch(function(){});
+  } else {
+    // Fallback: copy to clipboard
+    navigator.clipboard.writeText(url).then(function(){
+      showToast('Enlace copiado! Comparte con tus amigos.');
+    }).catch(function(){
+      // Last resort: show the URL
+      prompt('Copia este enlace para compartir:', url);
+    });
+  }
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showView(v){
+  // MAINTENANCE WALL: block all navigation for non-admins
+  // Read directly from localStorage for absolute reliability
+  var _svMaint = false;
+  var _svAdmin = state.isAdmin || (localStorage.getItem(ADMIN_SK)==='1');
+  try{
+    var _svMs = JSON.parse(localStorage.getItem('smm_maintenance')||'null');
+    _svMaint = !!(_svMs && _svMs.active === true);
+  }catch(e){}
+  if(_svMaint && !_svAdmin && v !== 'admin-login'){
+    showMaintenanceWall();
+    return;
+  }
+  var views=document.querySelectorAll('.view');
+  for(var i=0;i<views.length;i++) views[i].classList.remove('active');
+  if(v==='admin'&&!state.isAdmin) v='admin-login';
+  document.getElementById('view-'+v).classList.add('active');
+  if(v==='store') renderStore();
+  if(v==='admin') renderAdmin();
+  if(v==='affiliate') renderAffiliate();
+  if(v==='my-account') renderMyAccount();
+  window.scrollTo(0,0);
+}
+
+// ============================================================
+// HEADER
+// ============================================================
+function updateHeader(){
+  var c=state.config;
+  var names=['headerName','headerName2'];
+  for(var i=0;i<names.length;i++){var el=document.getElementById(names[i]);if(el)el.textContent=c.name;}
+  var tg=document.getElementById('headerTagline');if(tg)tg.textContent=c.tagline;
+  document.title=c.name;
+  var img=document.getElementById('headerImg'),emo=document.getElementById('headerEmoji');
+  var asn=document.getElementById('authSiteName');if(asn)asn.textContent=c.name;
+  if(c.photo && c.photo.length > 10){
+    img.src=c.photo;
+    img.style.display='block';
+    img.style.width='100%';
+    img.style.height='100%';
+    img.style.objectFit='cover';
+    if(emo)emo.style.display='none';
+  } else {
+    img.src='';
+    img.style.display='none';
+    if(emo){emo.style.display='block';emo.textContent=c.emoji||'';}
+  }
+  var wa=(c.whatsapp||'').replace(/\D/g,'');
+  var waEl=document.getElementById('waFloat');if(waEl)waEl.href='https://wa.me/'+wa+'?text=Hola!';
+  var aWA=document.getElementById('aboutWA');if(aWA)aWA.href='https://wa.me/'+wa+'?text=Hola!';
+  var aWAt=document.getElementById('aboutWAtext');if(aWAt)aWAt.textContent=c.whatsapp||'WhatsApp';
+  var aEM=document.getElementById('aboutEM');if(aEM)aEM.href='mailto:'+(c.email||'');
+  var aEMt=document.getElementById('aboutEMtext');if(aEMt)aEMt.textContent=c.email||'Email';
+  var insufBtn=document.getElementById('insufWABtn');if(insufBtn)insufBtn.href='https://wa.me/'+wa+'?text=Hola!%20Quiero%20recargar%20creditos.';
+  // Balance bar
+  var bar=document.getElementById('balanceBar');
+  var bdisp=document.getElementById('balanceDisplay');
+  var uname=document.getElementById('userBarName');
+  if(state.currentUser&&bar){
+    bar.style.display='flex';
+    var cu=getUserById(state.currentUser.id)||state.currentUser;
+    if(bdisp)bdisp.textContent=parseFloat(cu.credits||0).toFixed(1);
+    if(uname)uname.textContent=cu.name;
+  } else if(bar){ bar.style.display='none'; }
+}
+
+// ============================================================
+// MY ACCOUNT
+// ============================================================
+function renderMyAccount(){
+  if(!state.currentUser) return;
+  populateMyAccountCredentials();
+  var cu=getUserById(state.currentUser.id)||state.currentUser;
+  state.currentUser=cu;
+  var cred=parseFloat(cu.credits||0);
+  document.getElementById('myBalance').textContent=cred.toFixed(1);
+  var myOrders=[];
+  for(var i=0;i<state.orders.length;i++) if(state.orders[i].userEmail===cu.email) myOrders.push(state.orders[i]);
+  document.getElementById('myOrdersCount').textContent=myOrders.length;
+  document.getElementById('myTotalSpent').textContent=parseFloat(cu.totalSpent||0).toFixed(1);
+  // Insufficient alert
+  document.getElementById('insufAlertAccount').style.display=cred<=0?'block':'none';
+  // Update my account stats
+  var mbEl=document.getElementById('myBalance'); if(mbEl)mbEl.textContent=cred.toFixed(1);
+  renderUserNotifs();
+  // Recharge history
+  var recharges=getRecharges(),myRec=[];
+  for(var j=0;j<recharges.length;j++) if(recharges[j].userId===cu.id) myRec.push(recharges[j]);
+  if(myRec.length===0){ document.getElementById('myRechargeHistory').innerHTML='<p style="color:var(--muted);font-size:13px">Sin recargas aun.</p>'; }
+  else {
+    var rHtml='';
+    for(var k=myRec.length-1;k>=0;k--){
+      var r=myRec[k];
+      rHtml+='<div class="tx-item"><div class="tx-left">'+r.date+' &middot; Recarga man
